@@ -5,6 +5,24 @@ require_once "../config/db.php";
 
 requireLogin();
 
+$username = $_SESSION['user_nom'] ?? 'Utilisateur';
+
+
+$recherche = trim($_GET['search'] ?? '');
+
+if($recherche !=''){
+    $like = '%'. $recherche .'%';
+    $stmt = $pdo->prepare('SELECT * FROM ouvrages WHERE titre LIKE :s1 OR auteur LIKE :s2');
+    $stmt->execute(['s1'=>$like, 's2' => $like]);
+}else{
+    $stmt = $pdo->prepare('SELECT * FROM Ouvrages ORDER BY NB_exemplaire ASC');
+    $stmt->execute();
+}
+$ouvrages = $stmt->fetchAll();
+
+
+
+
 ?>
 
 
@@ -83,11 +101,6 @@ requireLogin();
         </form>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-            <?php require "../config/db.php";
-                $stmt = $pdo->prepare('SELECT * FROM Ouvrages');
-                $stmt->execute();
-                $ouvrages = $stmt->fetchAll();            
-            ?>
             <table class="w-full text-left border-collapse">
                 <thead>
                     
@@ -102,25 +115,35 @@ requireLogin();
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
-                    <?php foreach($ouvrages as $o): ?>
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="px-5 py-3.5 font-semibold text-slate-800"><?= htmlspecialchars($o["titre"])?></td>
-                        <td class="px-5 py-3.5 text-slate-600"><?= htmlspecialchars($o["auteur"])?></td>
-                        <td class="px-5 py-3.5 text-slate-500 font-mono text-xs"><?= htmlspecialchars($o["ISBN"])?></td>
-                        <td class="px-5 py-3.5 text-slate-600"><?= htmlspecialchars($o["annee_publier"])?></td>
-                        <td class="px-5 py-3.5">
-                            <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full">
-                               <?= htmlspecialchars($o["NB_exemplaire"])?>
-                            </span>
-                        </td>
-                        
-                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
-                            <a href="modifier.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
-                            <a href="supprimer.php?id=<?= $o["ID_ouvrage"] ?>" class="text-red-600 hover:underline font-medium">Supprimer</a>
-                        </td>
-                    </tr>
+
+                    <?php if (empty($ouvrages)): ?>
+                        <tr>
+                            <td colspan="6" class="px-5 py-8 text-center text-sm text-red-600 font-semibold">
+                                Aucun livre ne correspond à votre recherche.
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($ouvrages as $o): ?>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-5 py-3.5 font-semibold text-slate-800"><?= htmlspecialchars($o["titre"])?></td>
+                            <td class="px-5 py-3.5 text-slate-600"><?= htmlspecialchars($o["auteur"])?></td>
+                            <td class="px-5 py-3.5 text-slate-500 font-mono text-xs"><?= htmlspecialchars($o["ISBN"])?></td>
+                            <td class="px-5 py-3.5 text-slate-600"><?= htmlspecialchars($o["annee_publier"])?></td>
+                            <td class="px-5 py-3.5">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                <?= htmlspecialchars($o["NB_exemplaire"])?>
+                                </span>
+                            </td>
+                            
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                                <a href="modifier.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
+                                <a href="supprimer.php?id=<?= $o["ID_ouvrage"] ?>" class="text-red-600 hover:underline font-medium">Supprimer</a>
+                            </td>
+                        </tr>
                     <?php endforeach; ?>
-                    <!-- Si aucun résultat : afficher "Aucun ouvrage trouvé." -->
+                    <?php endif; ?>
+
+
                 </tbody>
             </table>
         </div>
