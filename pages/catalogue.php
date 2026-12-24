@@ -15,7 +15,7 @@ if($recherche !=''){
     $stmt = $pdo->prepare('SELECT * FROM ouvrages WHERE titre LIKE :s1 OR auteur LIKE :s2');
     $stmt->execute(['s1'=>$like, 's2' => $like]);
 }else{
-    $stmt = $pdo->prepare('SELECT * FROM Ouvrages ORDER BY NB_exemplaire ASC');
+    $stmt = $pdo->prepare('SELECT * FROM Ouvrages ORDER BY annee_publier DESC');
     $stmt->execute();
 }
 $ouvrages = $stmt->fetchAll();
@@ -77,7 +77,12 @@ $ouvrages = $stmt->fetchAll();
                 + Ajouter un ouvrage
             </a>
         </div>
-
+        <?php if (isset($_SESSION['success'])): ?>
+            <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-medium rounded-lg px-4 py-3">
+                <?= htmlspecialchars($_SESSION['success']) ?>
+            </div>
+            <?php unset($_SESSION['success']); ?>
+        <?php endif; ?>
         <form method="GET" action="" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
             <input
                 type="text"
