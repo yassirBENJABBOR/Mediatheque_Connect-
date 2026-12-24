@@ -22,6 +22,17 @@ $ouvrages = $stmt->fetchAll();
 
 
 
+$confirmationsupprimer = '';
+
+if($_SERVER["REQUEST_METHOD"] === "POST"){
+        if($action === "supprimer"){
+
+
+            SuprimerOuvrage();
+        }
+}
+
+
 
 ?>
 
@@ -77,6 +88,12 @@ $ouvrages = $stmt->fetchAll();
                 + Ajouter un ouvrage
             </a>
         </div>
+        <?php if (isset($_SESSION['success'])): ?>
+            <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-medium rounded-lg px-4 py-3">
+                <?= htmlspecialchars($_SESSION['success']) ?>
+            </div>
+            <?php unset($_SESSION['success']); ?>
+        <?php endif; ?>
         <?php if (isset($_SESSION['success'])): ?>
             <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-medium rounded-lg px-4 py-3">
                 <?= htmlspecialchars($_SESSION['success']) ?>
@@ -141,8 +158,8 @@ $ouvrages = $stmt->fetchAll();
                             </td>
                             
                             <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
-                                <a href="modifier.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
-                                <a href="supprimer.php?id=<?= $o["ID_ouvrage"] ?>" class="text-red-600 hover:underline font-medium">Supprimer</a>
+                                <a href="crud.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
+                                <a action="supprimer" href="crud.php?id=<?= $o["ID_ouvrage"] ?>" class="text-red-600 hover:underline font-medium">Supprimer</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

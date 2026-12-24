@@ -26,9 +26,15 @@ function AjouterOuvrage(PDO $pdo,string $titre ,string $auteur ,string $ISBN,int
     ]);
     return(int) $pdo->lastInsertId();
 
-
-
 }
 
+
+function SuprimerOuvrage(){
+
+    $stmt = $pdo->prepare("DELETE FROM ouvrages WHERE ID_ouvrage = ?");
+    $stmt-> execute([$_GET["ID_ouvrage"]]); 
+    
+
+}
 
 ?>
