@@ -22,13 +22,17 @@ $ouvrages = $stmt->fetchAll();
 
 
 
-$confirmationsupprimer = '';
+$erreur =''; 
 
 if($_SERVER["REQUEST_METHOD"] === "POST"){
+
+        $action = $_POST['action'] ?? '';
+        $id = filter_input(INPUT_POST, 'ID_ouvrage', FILTER_VALIDATE_INT);
         if($action === "supprimer"){
 
 
-            SuprimerOuvrage();
+            SuprimerOuvrage($pdo, $id);
+            $erreur ='ouvrage supprimer avec succer';
         }
 }
 
@@ -94,12 +98,13 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
             </div>
             <?php unset($_SESSION['success']); ?>
         <?php endif; ?>
-        <?php if (isset($_SESSION['success'])): ?>
-            <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-medium rounded-lg px-4 py-3">
-                <?= htmlspecialchars($_SESSION['success']) ?>
-            </div>
-            <?php unset($_SESSION['success']); ?>
-        <?php endif; ?>
+        <?php
+                if($erreur !==''):?>
+                <div class="bg-red-100 border border-red-300 text-red-700 text-sm font-medium rounded-lg px-4 py-3 mb-5">
+                    <?= htmlspecialchars($erreur) ?>
+                </div>
+            <?php endif; ?>
+        
         <form method="GET" action="" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
             <input
                 type="text"
@@ -158,8 +163,8 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
                             </td>
                             
                             <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
-                                <a href="crud.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
-                                <a action="supprimer" href="crud.php?id=<?= $o["ID_ouvrage"] ?>" class="text-red-600 hover:underline font-medium">Supprimer</a>
+                                <a href="modifier.php?id=<?= $o["ID_ouvrage"] ?>" class="text-blue-600 hover:underline font-medium">Modifier</a>
+                                <a action="supprimer"   class="text-red-600 hover:underline font-medium">Supprimer</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
